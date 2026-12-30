@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DART SOUND SYSTEM</title>
+  <style>
+    :root {
+      --bg-top: #1b222c;
+      --bg-bottom: #0c0f14;
+      --card-bg: rgba(24, 31, 41, 0.9);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --gold: #f5b82e;
+      --gold-hover: #ffc847;
+      --file-btn: #2d3746;
+      --file-btn-hover: #394659;
+      --stop-bg: #c92a2a;
+      --stop-hover: #e03131;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(56, 74, 98, 0.28), transparent 55%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 36px 20px 24px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1040px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(32px, 5vw, 48px);
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    .tagline {
+      margin-top: 8px;
+      margin-bottom: 32px;
+      font-size: 14px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .cards-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    @media (max-width: 920px) {
+      .cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      line-height: 1.25;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      margin-bottom: 20px;
+      min-height: 32px;
+    }
+
+    .btn-play {
+      width: 100%;
+      border: none;
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #111827;
+      background: var(--gold);
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.06s ease;
+    }
+
+    .btn-play:hover {
+      background: var(--gold-hover);
+    }
+
+    .btn-play:active {
+      transform: scale(0.98);
+    }
+
+    .btn-play.playing {
+      outline: 2px solid #ffffff;
+    }
+
+    .btn-file {
+      width: 100%;
+      margin-top: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--text-main);
+      background: var(--file-btn);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-file:hover {
+      background: var(--file-btn-hover);
+    }
+
+    .file-name {
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stop-row {
+      margin-top: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn-stop {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #ffffff;
+      background: var(--stop-bg);
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.06s ease;
+    }
+
+    .btn-stop:hover {
+      background: var(--stop-hover);
+    }
+
+    .btn-stop:active {
+      transform: scale(0.98);
+    }
+
+    .status-text {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .help-box {
+      width: 100%;
+      max-width: 780px;
+      margin-top: 26px;
+      padding: 14px 18px;
+      border-radius: 10px;
+      background: rgba(24, 31, 41, 0.72);
+      border: 1px solid var(--card-border);
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .help-box strong {
+      color: #cbd5e1;
+    }
+
+    footer {
+      margin-top: 28px;
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: rgba(148, 163, 184, 0.55);
+      text-align: center;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="eyebrow">Your Personal Darts Arena</div>
+    <h1>Dart Sound System</h1>
+    <div class="tagline">Twoje wejście. Twoje 180. Twoje zwycięstwo.</div>
+
+    <div class="cards-grid" id="cardsGrid"></div>
+
+    <div class="stop-row">
+      <button class="btn-stop" id="stopBtn" onclick="stopAudio()">■ Stop Audio</button>
+      <span class="status-text" id="statusText">Odtwarzanie zatrzymane.</span>
+    </div>
+
+    <div class="help-box">
+      <strong>Jak używać:</strong> kliknij „Wybierz plik audio”, dodaj MP3 lub WAV do wybranej kategorii, a potem naciskaj PLAY. Pliki są odtwarzane bezpośrednio w tej przeglądarce — nic nie jest wysyłane na serwer. Po odświeżeniu strony wybierz je ponownie.
+    </div>
+
+    <footer>Dart Sound System · Local Audio Player</footer>
+  </div>
+
+  <audio id="player"></audio>
+
+  <script>
+    const slots = [
+      {
+        id: "walkon",
+        icon: "🎵",
+        title: "WALK-ON",
+        subtitle: "Twoja piosenka wejściowa"
+      },
+      {
+        id: "setwin",
+        icon: "🏆",
+        title: "SET WIN",
+        subtitle: "Muzyka po wygraniu seta"
+      },
+      {
+        id: "oneeighty",
+        icon: "🎯",
+        title: "ONE HUNDRED AND EIGHTY",
+        subtitle: "Efekt po trafieniu 180"
+      },
+      {
+        id: "matchwin",
+        icon: "🥇",
+        title: "MATCH WIN",
+        subtitle: "Muzyka po wygraniu meczu"
+      }
+    ];
+
+    const filesMap = {};
+    let activeSlotId = null;
+
+    const grid = document.getElementById("cardsGrid");
+    const player = document.getElementById("player");
+    const statusText = document.getElementById("statusText");
+
+    function updatePlayingButtons() {
+      document.querySelectorAll(".btn-play").forEach(btn => {
+        btn.classList.toggle("playing", btn.dataset.slot === activeSlotId && !player.paused);
+      });
+    }
+
+    function playSlot(id, title) {
+      const url = filesMap[id];
+      if (!url) {
+        statusText.textContent = `Najpierw wybierz plik audio dla: ${title}.`;
+        return;
+      }
+      activeSlotId = id;
+      player.src = url;
+      player.currentTime = 0;
+      player.play()
+        .then(() => {
+          statusText.textContent = `Odtwarzanie: ${title}`;
+          updatePlayingButtons();
+        })
+        .catch(() => {
+          statusText.textContent = "Nie udało się odtworzyć pliku audio.";
+        });
+    }
+
+    function stopAudio() {
+      player.pause();
+      player.currentTime = 0;
+      activeSlotId = null;
+      statusText.textContent = "Odtwarzanie zatrzymane.";
+      updatePlayingButtons();
+    }
+
+    player.addEventListener("ended", () => {
+      activeSlotId = null;
+      statusText.textContent = "Odtwarzanie zakończone.";
+      updatePlayingButtons();
+    });
+
+    slots.forEach(slot => {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const titleEl = document.createElement("div");
+      titleEl.className = "card-title";
+      titleEl.textContent = `${slot.icon} ${slot.title}`;
+
+      const subEl = document.createElement("div");
+      subEl.className = "card-sub";
+      subEl.textContent = slot.subtitle;
+
+      const playBtn = document.createElement("button");
+      playBtn.className = "btn-play";
+      playBtn.dataset.slot = slot.id;
+      playBtn.textContent = "▶ PLAY";
+      playBtn.onclick = () => playSlot(slot.id, slot.title);
+
+      const fileInput = document.createElement("input");
+      fileInput.type = "file";
+      fileInput.accept = "audio/mp3,audio/wav,audio/*";
+      fileInput.id = `file-${slot.id}`;
+
+      const fileBtn = document.createElement("button");
+      fileBtn.className = "btn-file";
+      fileBtn.type = "button";
+      fileBtn.textContent = "+ WYBIERZ PLIK AUDIO";
+      fileBtn.onclick = () => fileInput.click();
+
+      const fileLabel = document.createElement("div");
+      fileLabel.className = "file-name";
+      fileLabel.textContent = "Nie wybrano pliku";
+
+      fileInput.onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        if (filesMap[slot.id]) {
+          URL.revokeObjectURL(filesMap[slot.id]);
+        }
+        filesMap[slot.id] = URL.createObjectURL(file);
+        fileLabel.textContent = file.name;
+        fileLabel.title = file.name;
+        statusText.textContent = `Załadowano do ${slot.title}: ${file.name}`;
+      };
+
+      card.appendChild(titleEl);
+      card.appendChild(subEl);
+      card.appendChild(playBtn);
+      card.appendChild(fileBtn);
+      card.appendChild(fileInput);
+      card.appendChild(fileLabel);
+      grid.appendChild(card);
+    });
+  </script>
+</body>
+</html>
